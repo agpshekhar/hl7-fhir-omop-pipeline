@@ -52,3 +52,23 @@ The standards, data and vocabularies this pipeline depends on, where each comes 
 - **License:** Mozilla Public License 2.0.
 - **Use here:** Runs from the published Docker image; nothing from it is copied into this repository. The channel definition in `interfaces/bridgelink/` is this project's own.
 - **Version:** image `innovarhealthcare/bridgelink:26.9.0`, pinned in `docker-compose.yml`.
+
+## Physiologic limits (ricu concept dictionary)
+
+- **What:** The lowest and highest plausible value for each BMP analyte. The BridgeLink channel answers `AE` to any result outside them, because a value no living patient could have is a data error, such as a slipped decimal point, not a clinical finding.
+- **Where:** The `min` and `max` of each concept in the concept dictionary of ricu, an R package for intensive care databases (MIMIC, eICU, HiRID, AmsterdamUMCdb), which uses them to drop implausible values: `inst/extdata/config/concept-dict.json` at tag `v0.5.4` (commit `d3c4e5d`), https://github.com/eth-mds/ricu, read 2026-11-30. Described in Bennett N, Plečko D, Ukor I-F, Meinshausen N, Bühlmann P. "ricu: R's interface to intensive care data." *GigaScience* 12 (2023): giad041, https://doi.org/10.1093/gigascience/giad041.
+- **License:** ricu is GPL-3. Only the eight pairs of numbers are used here, cited; no ricu code is copied.
+- **Use here:** `interfaces/bridgelink/physiologic_limits.csv`, read by the channel when it is deployed. Limits are inclusive.
+
+  | Analyte (LOINC) | ricu concept | Unit | Low | High |
+  | --- | --- | --- | --- | --- |
+  | Sodium (2951-2) | `na` | mmol/L | 110 | 165 |
+  | Potassium (2823-3) | `k` | mmol/L | 0 | 10 |
+  | Chloride (2075-0) | `cl` | mmol/L | 80 | 130 |
+  | Carbon dioxide, total (2028-9) | `tco2` | mmol/L | 5 | 60 |
+  | Urea nitrogen (3094-0) | `bun` | mg/dL | 0 | 200 |
+  | Creatinine (2160-0) | `crea` | mg/dL | 0 | 15 |
+  | Glucose (2345-7) | `glu` | mg/dL | 0 | 1000 |
+  | Calcium (17861-6) | `ca` | mg/dL | 4 | 20 |
+
+  ricu gives sodium, potassium and chloride in mEq/L or mmol/L, and total CO2 in mEq/L; for these monovalent ions the two are equal. Every value in the committed sample falls inside these limits.

@@ -2,7 +2,7 @@
   <id>5d0c3f8e-7a1b-4c2d-9e4f-0a1b2c3d4e5f</id>
   <nextMetaDataId>2</nextMetaDataId>
   <name>lab-results-in</name>
-  <description>Receives ORU^R01 lab results over MLLP, writes each one to staging.raw_message and answers with an HL7 ACK.</description>
+  <description>Receives ORU^R01 lab results over MLLP, validates each one (required segments and fields, physiologic limits), writes accepted messages to staging.raw_message and rejected ones to staging.error_queue, and answers with an HL7 ACK (AA) or a NAK (AE or AR) that gives the reason.</description>
   <revision>0</revision>
   <sourceConnector version="26.9.0">
     <metaDataId>0</metaDataId>
@@ -13,7 +13,7 @@
         <port>6661</port>
       </listenerConnectorProperties>
       <sourceConnectorProperties version="26.9.0">
-        <responseVariable>Auto-generate (Destinations completed)</responseVariable>
+        <responseVariable>ack</responseVariable>
         <respondAfterProcessing>true</respondAfterProcessing>
         <processBatch>false</processBatch>
         <firstResponse>true</firstResponse>
@@ -36,8 +36,8 @@
         <maxRetries>2</maxRetries>
       </transmissionModeProperties>
       <serverMode>true</serverMode>
-      <remoteAddress></remoteAddress>
-      <remotePort></remotePort>
+      <remoteAddress />
+      <remotePort />
       <overrideLocalBinding>false</overrideLocalBinding>
       <reconnectInterval>5000</reconnectInterval>
       <receiveTimeout>0</receiveTimeout>
@@ -47,94 +47,28 @@
       <dataTypeBinary>false</dataTypeBinary>
       <charsetEncoding>DEFAULT_ENCODING</charsetEncoding>
       <respondOnNewConnection>0</respondOnNewConnection>
-      <responseAddress></responseAddress>
-      <responsePort></responsePort>
+      <responseAddress />
+      <responsePort />
     </properties>
     <transformer version="26.9.0">
-      <elements/>
-      <inboundDataType>HL7V2</inboundDataType>
-      <outboundDataType>HL7V2</outboundDataType>
-      <inboundProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2DataTypeProperties" version="26.9.0">
-        <serializationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2SerializationProperties" version="26.9.0">
-          <handleRepetitions>true</handleRepetitions>
-          <handleSubcomponents>true</handleSubcomponents>
-          <useStrictParser>false</useStrictParser>
-          <useStrictValidation>false</useStrictValidation>
-          <stripNamespaces>false</stripNamespaces>
-          <segmentDelimiter>\r</segmentDelimiter>
-          <convertLineBreaks>true</convertLineBreaks>
-        </serializationProperties>
-        <deserializationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2DeserializationProperties" version="26.9.0">
-          <useStrictParser>false</useStrictParser>
-          <useStrictValidation>false</useStrictValidation>
-          <segmentDelimiter>\r</segmentDelimiter>
-        </deserializationProperties>
-        <batchProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2BatchProperties" version="26.9.0">
-          <splitType>MSH_Segment</splitType>
-          <batchScript></batchScript>
+      <elements />
+      <inboundDataType>RAW</inboundDataType>
+      <outboundDataType>RAW</outboundDataType>
+      <inboundProperties class="com.mirth.connect.plugins.datatypes.raw.RawDataTypeProperties" version="26.9.0">
+        <batchProperties class="com.mirth.connect.plugins.datatypes.raw.RawBatchProperties" version="26.9.0">
+          <splitType>JavaScript</splitType>
+          <batchScript />
         </batchProperties>
-        <responseGenerationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2ResponseGenerationProperties" version="26.9.0">
-          <segmentDelimiter>\r</segmentDelimiter>
-          <successfulACKCode>AA</successfulACKCode>
-          <successfulACKMessage></successfulACKMessage>
-          <errorACKCode>AE</errorACKCode>
-          <errorACKMessage>An Error Occurred Processing Message.</errorACKMessage>
-          <rejectedACKCode>AR</rejectedACKCode>
-          <rejectedACKMessage>Message Rejected.</rejectedACKMessage>
-          <msh15ACKAccept>false</msh15ACKAccept>
-          <dateFormat>yyyyMMddHHmmss.SSS</dateFormat>
-        </responseGenerationProperties>
-        <responseValidationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2ResponseValidationProperties" version="26.9.0">
-          <successfulACKCode>AA,CA</successfulACKCode>
-          <errorACKCode>AE,CE</errorACKCode>
-          <rejectedACKCode>AR,CR</rejectedACKCode>
-          <validateMessageControlId>true</validateMessageControlId>
-          <originalMessageControlId>Destination_Encoded</originalMessageControlId>
-          <originalIdMapVariable></originalIdMapVariable>
-        </responseValidationProperties>
       </inboundProperties>
-      <outboundProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2DataTypeProperties" version="26.9.0">
-        <serializationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2SerializationProperties" version="26.9.0">
-          <handleRepetitions>true</handleRepetitions>
-          <handleSubcomponents>true</handleSubcomponents>
-          <useStrictParser>false</useStrictParser>
-          <useStrictValidation>false</useStrictValidation>
-          <stripNamespaces>false</stripNamespaces>
-          <segmentDelimiter>\r</segmentDelimiter>
-          <convertLineBreaks>true</convertLineBreaks>
-        </serializationProperties>
-        <deserializationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2DeserializationProperties" version="26.9.0">
-          <useStrictParser>false</useStrictParser>
-          <useStrictValidation>false</useStrictValidation>
-          <segmentDelimiter>\r</segmentDelimiter>
-        </deserializationProperties>
-        <batchProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2BatchProperties" version="26.9.0">
-          <splitType>MSH_Segment</splitType>
-          <batchScript></batchScript>
+      <outboundProperties class="com.mirth.connect.plugins.datatypes.raw.RawDataTypeProperties" version="26.9.0">
+        <batchProperties class="com.mirth.connect.plugins.datatypes.raw.RawBatchProperties" version="26.9.0">
+          <splitType>JavaScript</splitType>
+          <batchScript />
         </batchProperties>
-        <responseGenerationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2ResponseGenerationProperties" version="26.9.0">
-          <segmentDelimiter>\r</segmentDelimiter>
-          <successfulACKCode>AA</successfulACKCode>
-          <successfulACKMessage></successfulACKMessage>
-          <errorACKCode>AE</errorACKCode>
-          <errorACKMessage>An Error Occurred Processing Message.</errorACKMessage>
-          <rejectedACKCode>AR</rejectedACKCode>
-          <rejectedACKMessage>Message Rejected.</rejectedACKMessage>
-          <msh15ACKAccept>false</msh15ACKAccept>
-          <dateFormat>yyyyMMddHHmmss.SSS</dateFormat>
-        </responseGenerationProperties>
-        <responseValidationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2ResponseValidationProperties" version="26.9.0">
-          <successfulACKCode>AA,CA</successfulACKCode>
-          <errorACKCode>AE,CE</errorACKCode>
-          <rejectedACKCode>AR,CR</rejectedACKCode>
-          <validateMessageControlId>true</validateMessageControlId>
-          <originalMessageControlId>Destination_Encoded</originalMessageControlId>
-          <originalIdMapVariable></originalIdMapVariable>
-        </responseValidationProperties>
       </outboundProperties>
     </transformer>
     <filter version="26.9.0">
-      <elements/>
+      <elements />
     </filter>
     <transportName>TCP Listener</transportName>
     <mode>SOURCE</mode>
@@ -144,8 +78,8 @@
   <destinationConnectors>
     <connector version="26.9.0">
       <metaDataId>1</metaDataId>
-      <name>Write to staging</name>
-      <properties class="com.mirth.connect.connectors.jdbc.DatabaseDispatcherProperties" version="26.9.0">
+      <name>Validate and stage</name>
+      <properties class="com.mirth.connect.connectors.js.JavaScriptDispatcherProperties" version="26.9.0">
         <destinationConnectorProperties version="26.9.0">
           <queueEnabled>false</queueEnabled>
           <sendFirst>false</sendFirst>
@@ -155,7 +89,7 @@
           <rotate>false</rotate>
           <includeFilterTransformer>false</includeFilterTransformer>
           <threadCount>1</threadCount>
-          <threadAssignmentVariable></threadAssignmentVariable>
+          <threadAssignmentVariable />
           <validateResponse>false</validateResponse>
           <resourceIds class="linked-hash-map">
             <entry>
@@ -166,215 +100,262 @@
           <queueBufferSize>0</queueBufferSize>
           <reattachAttachments>true</reattachAttachments>
         </destinationConnectorProperties>
-        <driver>org.postgresql.Driver</driver>
-        <url></url>
-        <username></username>
-        <password></password>
-        <query>// Write the accepted ORU^R01 to staging.raw_message, exactly as received.
-// Credentials come from the container&apos;s environment (the same .env as the db service),
-// so no password is stored in this channel file.
-var env = java.lang.System.getenv();
-var url = &apos;jdbc:postgresql://&apos; + env.get(&apos;POSTGRES_HOST&apos;) + &apos;:5432/&apos; + env.get(&apos;POSTGRES_DB&apos;);
-// String(...) turns the Java string into a JavaScript one, so split() below takes plain
-// text. Java&apos;s own split() takes a regular expression, where &apos;|&apos; means &quot;nothing or nothing&quot;
-// and would split between every character.
+        <script>// Validate one message, then stage it or queue it, and build the ACK the sender gets back.
+//
+// The source connector answers with whatever this script puts in responseMap under
+// 'ack' (its Response setting is "ack"). Messages arrive as plain text (the Raw data
+// type), so even a message too broken to parse reaches this script and gets a NAK
+// with a reason, instead of a generic engine error.
+//
+// Acknowledgment codes (HL7 v2.5.1 original mode, MSA-1):
+//   AA  Accepted. Written to staging.raw_message. A resend of a staged message is AA too.
+//   AE  Application error: the content is wrong. A required segment or field is missing,
+//       a numeric value is not a number, or it is outside physiologic limits.
+//       Written to staging.error_queue with the reason.
+//   AR  Application reject: this channel does not take this kind of message (no MSH,
+//       not ORU^R01, not HL7 v2.5). Written to staging.error_queue with the reason.
+//       Also sent when staging itself is down; that message cannot be queued (the queue
+//       is in the same database), so the sender must send it again later.
+// Each problem also becomes one ERR segment in the NAK (location, HL7 error code, text).
+
+// HL7 table 0357 (message error condition codes): the ones this channel uses.
+var HL7_ERRORS = {
+    '100': 'Segment sequence error',
+    '101': 'Required field missing',
+    '102': 'Data type error',
+    '200': 'Unsupported message type',
+    '203': 'Unsupported version id',
+    '207': 'Application internal error'
+};
+var REQUIRED_SEGMENTS = ['PID', 'OBR', 'OBX'];
+var NUMBER = /^[+-]?(\d+(\.\d*)?|\.\d+)$/;
+
+var limits = JSON.parse(String(globalChannelMap.get('physiologicLimits')));
+
+// String(...) turns the Java string into a JavaScript one, so split() takes plain text.
+// Java's own split() takes a regular expression, where '|' would split between every
+// character.
 var raw = String(connectorMessage.getRawData());
+var segments = raw.split(/\r\n|\r|\n/).filter(function (s) {
+    return s.length &gt; 0;
+});
 
-// MSH-10 is the 10th field of the first segment. MSH-1 is the field separator itself,
-// so after splitting on &apos;|&apos; it sits at index 9.
-var msh10 = raw.split(&apos;\r&apos;)[0].split(&apos;|&apos;)[9];
-if (!msh10) {
-    // Throwing marks this destination as errored, so the engine answers AE instead of AA.
-    throw &apos;MSH-10 (message control ID) is empty&apos;;
+// MSH-1 is the field separator itself and MSH-2 holds the other delimiters, so read
+// them from the message rather than assuming | and ^.
+var msh = null;
+var fieldSep = '|';
+var componentSep = '^';
+if (segments.length &gt; 0 &amp;&amp; segments[0].substr(0, 3) == 'MSH' &amp;&amp; segments[0].length &gt; 8) {
+    fieldSep = segments[0].charAt(3);
+    msh = segments[0].split(fieldSep);
+    componentSep = msh[1].charAt(0);
 }
 
-var dbConn = DatabaseConnectionFactory.createDatabaseConnection(
-    &apos;org.postgresql.Driver&apos;, url, env.get(&apos;POSTGRES_USER&apos;), env.get(&apos;POSTGRES_PASSWORD&apos;));
+// MSH-n sits at index n - 1 (MSH-1 is the separator, so the split starts at MSH-2).
+// Every other segment's field n sits at index n.
+function mshField(n) {
+    return msh &amp;&amp; msh.length &gt;= n ? msh[n - 1] : '';
+}
+function field(fields, n) {
+    return fields.length &gt; n ? fields[n] : '';
+}
+function first(value) {
+    return value.split(componentSep)[0];
+}
+
+var ackCode = 'AA';
+var problems = [];
+function problem(code, hl7Error, location, text) {
+    problems.push({code: code, hl7Error: hl7Error, location: location, text: text});
+    // AR outranks AE: a message the channel cannot take at all is a reject.
+    if (code == 'AR' || ackCode == 'AA') {
+        ackCode = code;
+    }
+}
+
+// 1. Is this a message the channel takes at all? (AR)
+var typeParts = mshField(9).split(componentSep);
+var messageType = typeParts[0] + '^' + (typeParts[1] || '');
+if (!msh) {
+    problem('AR', '100', 'MSH', 'The message does not start with an MSH segment');
+} else {
+    if (messageType != 'ORU^R01') {
+        problem('AR', '200', 'MSH^1^9',
+            'MSH-9 is ' + (mshField(9) || 'empty') + '; this channel takes ORU^R01 only');
+    }
+    var version = first(mshField(12));
+    if (version != '2.5' &amp;&amp; version.indexOf('2.5.') != 0) {
+        problem('AR', '203', 'MSH^1^12',
+            'MSH-12 is ' + (version || 'empty') + '; this channel takes HL7 v2.5 only');
+    }
+}
+
+// 2. Is the content complete and believable? (AE) Only checked for a message the
+// channel takes, since field positions mean nothing in a message of another type.
+if (ackCode == 'AA') {
+    if (!mshField(10)) {
+        problem('AE', '101', 'MSH^1^10', 'MSH-10 (message control ID) is empty');
+    }
+
+    var bySegment = {};
+    segments.forEach(function (s) {
+        var fields = s.split(fieldSep);
+        (bySegment[fields[0]] = bySegment[fields[0]] || []).push(fields);
+    });
+    REQUIRED_SEGMENTS.forEach(function (name) {
+        if (!bySegment[name]) {
+            problem('AE', '100', name, 'Required segment ' + name + ' is missing');
+        }
+    });
+
+    if (bySegment.PID &amp;&amp; !first(field(bySegment.PID[0], 3))) {
+        problem('AE', '101', 'PID^1^3', 'PID-3 (patient identifier) is empty');
+    }
+    if (bySegment.OBR &amp;&amp; !first(field(bySegment.OBR[0], 3))) {
+        problem('AE', '101', 'OBR^1^3', 'OBR-3 (filler order number) is empty');
+    }
+    if (bySegment.OBR &amp;&amp; !field(bySegment.OBR[0], 7)) {
+        problem('AE', '101', 'OBR^1^7', 'OBR-7 (collection date/time) is empty');
+    }
+
+    (bySegment.OBX || []).forEach(function (obx, i) {
+        var where = 'OBX^' + (i + 1);
+        var label = 'OBX ' + (i + 1);
+        var code = first(field(obx, 3));
+        var value = field(obx, 5);
+        var unit = first(field(obx, 6));
+        if (!code) {
+            problem('AE', '101', where + '^3', label + ': OBX-3 (test code) is empty');
+        }
+        if (!field(obx, 11)) {
+            problem('AE', '101', where + '^11', label + ': OBX-11 (result status) is empty');
+        }
+        if (!value) {
+            problem('AE', '101', where + '^5', label + ': OBX-5 (value) is empty');
+            return;
+        }
+        if (field(obx, 2) != 'NM') {
+            return;  // Only numeric results are checked against limits.
+        }
+        if (!NUMBER.test(value)) {
+            problem('AE', '102', where + '^5',
+                label + ': OBX-5 value ' + value + ' is not a number (OBX-2 is NM)');
+            return;
+        }
+        // A limit applies only to its own test code and unit. Any other unit is left
+        // for Hop 2 to map; comparing across units would give a wrong answer.
+        var limit = limits[code];
+        var number = parseFloat(value);
+        if (limit &amp;&amp; limit.unit == unit &amp;&amp; (number &lt; limit.low || number &gt; limit.high)) {
+            problem('AE', '207', where + '^5',
+                label + ': ' + limit.analyte + ' ' + value + ' ' + unit +
+                ' is outside physiologic limits ' + limit.low + '-' + limit.high + ' ' + limit.unit);
+        }
+    });
+}
+
+// The ACK. Its MSH swaps sender and receiver, and MSA-2 echoes the MSH-10 it answers,
+// which is how the sender matches an answer to what it sent.
+function escape(text) {
+    return String(text).replace(/\\/g, '\\E\\').replace(/\|/g, '\\F\\')
+        .replace(/\^/g, '\\S\\').replace(/&amp;/g, '\\T\\').replace(/~/g, '\\R\\');
+}
+function buildAck(code, found) {
+    var lines = [
+        ['MSH', '^~\\&amp;', 'LABPIPE', 'LABPIPE_HOSP', mshField(3), mshField(4),
+            DateUtil.getCurrentDate('yyyyMMddHHmmssZ'), '', 'ACK^R01^ACK',
+            'ACK-' + UUIDGenerator.getUUID(), 'P', '2.5.1'].join('|'),
+        ['MSA', code, mshField(10), found.length ? escape(found[0].text) : ''].join('|')
+    ];
+    found.forEach(function (p) {
+        // ERR-2 location, ERR-3 HL7 error code, ERR-4 severity (E = error), ERR-8 user message.
+        lines.push(['ERR', '', p.location,
+            p.hl7Error + '^' + HL7_ERRORS[p.hl7Error] + '^HL70357', 'E', '', '', '',
+            escape(p.text)].join('|'));
+    });
+    return lines.join('\r');
+}
+
+var env = java.lang.System.getenv();
+var url = 'jdbc:postgresql://' + env.get('POSTGRES_HOST') + ':5432/' + env.get('POSTGRES_DB');
 try {
-    var params = new java.util.ArrayList();
-    params.add(msh10);
-    params.add(raw);
-    // A resend of a message already staged is skipped, never duplicated or overwritten.
-    var inserted = dbConn.executeUpdate(
-        &quot;INSERT INTO staging.raw_message (msh10, message_type, raw) VALUES (?, &apos;ORU^R01&apos;, ?) &quot; +
-        &quot;ON CONFLICT (msh10) DO NOTHING&quot;, params);
-    channelMap.put(&apos;staged&apos;, inserted == 1 ? &apos;new&apos; : &apos;duplicate&apos;);
-} finally {
-    dbConn.close();
+    var dbConn = DatabaseConnectionFactory.createDatabaseConnection(
+        'org.postgresql.Driver', url, env.get('POSTGRES_USER'), env.get('POSTGRES_PASSWORD'));
+    try {
+        var params = new java.util.ArrayList();
+        if (ackCode == 'AA') {
+            params.add(mshField(10));
+            params.add(messageType);
+            params.add(raw);
+            // A resend of a message already staged is skipped, never duplicated or overwritten.
+            var inserted = dbConn.executeUpdate(
+                'INSERT INTO staging.raw_message (msh10, message_type, raw) VALUES (?, ?, ?) ' +
+                'ON CONFLICT (msh10) DO NOTHING', params);
+            channelMap.put('staged', inserted == 1 ? 'new' : 'duplicate');
+        } else {
+            params.add(mshField(10) || null);
+            params.add(raw);
+            params.add(ackCode);
+            params.add(problems.map(function (p) { return p.text; }).join('; '));
+            dbConn.executeUpdate(
+                'INSERT INTO staging.error_queue (msh10, raw, ack_code, reason) VALUES (?, ?, ?, ?)',
+                params);
+            channelMap.put('staged', 'error_queue');
+        }
+    } finally {
+        dbConn.close();
+    }
+} catch (e) {
+    // Staging is unreachable, so the message is neither staged nor queued. AR tells the
+    // sender to send it again later, and the error status shows on the channel's statistics.
+    responseMap.put('ack', buildAck('AR', [{
+        hl7Error: '207', location: '', text: 'Staging database unavailable; send again later'
+    }]));
+    return ResponseFactory.getErrorResponse('Staging database unavailable: ' + e);
 }
-</query>
-        <useScript>true</useScript>
+
+responseMap.put('ack', buildAck(ackCode, problems));
+return;
+</script>
       </properties>
       <transformer version="26.9.0">
-        <elements/>
-        <inboundDataType>HL7V2</inboundDataType>
-        <outboundDataType>HL7V2</outboundDataType>
-        <inboundProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2DataTypeProperties" version="26.9.0">
-          <serializationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2SerializationProperties" version="26.9.0">
-            <handleRepetitions>true</handleRepetitions>
-            <handleSubcomponents>true</handleSubcomponents>
-            <useStrictParser>false</useStrictParser>
-            <useStrictValidation>false</useStrictValidation>
-            <stripNamespaces>false</stripNamespaces>
-            <segmentDelimiter>\r</segmentDelimiter>
-            <convertLineBreaks>true</convertLineBreaks>
-          </serializationProperties>
-          <deserializationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2DeserializationProperties" version="26.9.0">
-            <useStrictParser>false</useStrictParser>
-            <useStrictValidation>false</useStrictValidation>
-            <segmentDelimiter>\r</segmentDelimiter>
-          </deserializationProperties>
-          <batchProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2BatchProperties" version="26.9.0">
-            <splitType>MSH_Segment</splitType>
-            <batchScript></batchScript>
+        <elements />
+        <inboundDataType>RAW</inboundDataType>
+        <outboundDataType>RAW</outboundDataType>
+        <inboundProperties class="com.mirth.connect.plugins.datatypes.raw.RawDataTypeProperties" version="26.9.0">
+          <batchProperties class="com.mirth.connect.plugins.datatypes.raw.RawBatchProperties" version="26.9.0">
+            <splitType>JavaScript</splitType>
+            <batchScript />
           </batchProperties>
-          <responseGenerationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2ResponseGenerationProperties" version="26.9.0">
-            <segmentDelimiter>\r</segmentDelimiter>
-            <successfulACKCode>AA</successfulACKCode>
-            <successfulACKMessage></successfulACKMessage>
-            <errorACKCode>AE</errorACKCode>
-            <errorACKMessage>An Error Occurred Processing Message.</errorACKMessage>
-            <rejectedACKCode>AR</rejectedACKCode>
-            <rejectedACKMessage>Message Rejected.</rejectedACKMessage>
-            <msh15ACKAccept>false</msh15ACKAccept>
-            <dateFormat>yyyyMMddHHmmss.SSS</dateFormat>
-          </responseGenerationProperties>
-          <responseValidationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2ResponseValidationProperties" version="26.9.0">
-            <successfulACKCode>AA,CA</successfulACKCode>
-            <errorACKCode>AE,CE</errorACKCode>
-            <rejectedACKCode>AR,CR</rejectedACKCode>
-            <validateMessageControlId>true</validateMessageControlId>
-            <originalMessageControlId>Destination_Encoded</originalMessageControlId>
-            <originalIdMapVariable></originalIdMapVariable>
-          </responseValidationProperties>
         </inboundProperties>
-        <outboundProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2DataTypeProperties" version="26.9.0">
-          <serializationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2SerializationProperties" version="26.9.0">
-            <handleRepetitions>true</handleRepetitions>
-            <handleSubcomponents>true</handleSubcomponents>
-            <useStrictParser>false</useStrictParser>
-            <useStrictValidation>false</useStrictValidation>
-            <stripNamespaces>false</stripNamespaces>
-            <segmentDelimiter>\r</segmentDelimiter>
-            <convertLineBreaks>true</convertLineBreaks>
-          </serializationProperties>
-          <deserializationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2DeserializationProperties" version="26.9.0">
-            <useStrictParser>false</useStrictParser>
-            <useStrictValidation>false</useStrictValidation>
-            <segmentDelimiter>\r</segmentDelimiter>
-          </deserializationProperties>
-          <batchProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2BatchProperties" version="26.9.0">
-            <splitType>MSH_Segment</splitType>
-            <batchScript></batchScript>
+        <outboundProperties class="com.mirth.connect.plugins.datatypes.raw.RawDataTypeProperties" version="26.9.0">
+          <batchProperties class="com.mirth.connect.plugins.datatypes.raw.RawBatchProperties" version="26.9.0">
+            <splitType>JavaScript</splitType>
+            <batchScript />
           </batchProperties>
-          <responseGenerationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2ResponseGenerationProperties" version="26.9.0">
-            <segmentDelimiter>\r</segmentDelimiter>
-            <successfulACKCode>AA</successfulACKCode>
-            <successfulACKMessage></successfulACKMessage>
-            <errorACKCode>AE</errorACKCode>
-            <errorACKMessage>An Error Occurred Processing Message.</errorACKMessage>
-            <rejectedACKCode>AR</rejectedACKCode>
-            <rejectedACKMessage>Message Rejected.</rejectedACKMessage>
-            <msh15ACKAccept>false</msh15ACKAccept>
-            <dateFormat>yyyyMMddHHmmss.SSS</dateFormat>
-          </responseGenerationProperties>
-          <responseValidationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2ResponseValidationProperties" version="26.9.0">
-            <successfulACKCode>AA,CA</successfulACKCode>
-            <errorACKCode>AE,CE</errorACKCode>
-            <rejectedACKCode>AR,CR</rejectedACKCode>
-            <validateMessageControlId>true</validateMessageControlId>
-            <originalMessageControlId>Destination_Encoded</originalMessageControlId>
-            <originalIdMapVariable></originalIdMapVariable>
-          </responseValidationProperties>
         </outboundProperties>
       </transformer>
       <responseTransformer version="26.9.0">
-        <elements/>
-        <inboundDataType>HL7V2</inboundDataType>
-        <outboundDataType>HL7V2</outboundDataType>
-        <inboundProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2DataTypeProperties" version="26.9.0">
-          <serializationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2SerializationProperties" version="26.9.0">
-            <handleRepetitions>true</handleRepetitions>
-            <handleSubcomponents>true</handleSubcomponents>
-            <useStrictParser>false</useStrictParser>
-            <useStrictValidation>false</useStrictValidation>
-            <stripNamespaces>false</stripNamespaces>
-            <segmentDelimiter>\r</segmentDelimiter>
-            <convertLineBreaks>true</convertLineBreaks>
-          </serializationProperties>
-          <deserializationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2DeserializationProperties" version="26.9.0">
-            <useStrictParser>false</useStrictParser>
-            <useStrictValidation>false</useStrictValidation>
-            <segmentDelimiter>\r</segmentDelimiter>
-          </deserializationProperties>
-          <batchProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2BatchProperties" version="26.9.0">
-            <splitType>MSH_Segment</splitType>
-            <batchScript></batchScript>
+        <elements />
+        <inboundDataType>RAW</inboundDataType>
+        <outboundDataType>RAW</outboundDataType>
+        <inboundProperties class="com.mirth.connect.plugins.datatypes.raw.RawDataTypeProperties" version="26.9.0">
+          <batchProperties class="com.mirth.connect.plugins.datatypes.raw.RawBatchProperties" version="26.9.0">
+            <splitType>JavaScript</splitType>
+            <batchScript />
           </batchProperties>
-          <responseGenerationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2ResponseGenerationProperties" version="26.9.0">
-            <segmentDelimiter>\r</segmentDelimiter>
-            <successfulACKCode>AA</successfulACKCode>
-            <successfulACKMessage></successfulACKMessage>
-            <errorACKCode>AE</errorACKCode>
-            <errorACKMessage>An Error Occurred Processing Message.</errorACKMessage>
-            <rejectedACKCode>AR</rejectedACKCode>
-            <rejectedACKMessage>Message Rejected.</rejectedACKMessage>
-            <msh15ACKAccept>false</msh15ACKAccept>
-            <dateFormat>yyyyMMddHHmmss.SSS</dateFormat>
-          </responseGenerationProperties>
-          <responseValidationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2ResponseValidationProperties" version="26.9.0">
-            <successfulACKCode>AA,CA</successfulACKCode>
-            <errorACKCode>AE,CE</errorACKCode>
-            <rejectedACKCode>AR,CR</rejectedACKCode>
-            <validateMessageControlId>true</validateMessageControlId>
-            <originalMessageControlId>Destination_Encoded</originalMessageControlId>
-            <originalIdMapVariable></originalIdMapVariable>
-          </responseValidationProperties>
         </inboundProperties>
-        <outboundProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2DataTypeProperties" version="26.9.0">
-          <serializationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2SerializationProperties" version="26.9.0">
-            <handleRepetitions>true</handleRepetitions>
-            <handleSubcomponents>true</handleSubcomponents>
-            <useStrictParser>false</useStrictParser>
-            <useStrictValidation>false</useStrictValidation>
-            <stripNamespaces>false</stripNamespaces>
-            <segmentDelimiter>\r</segmentDelimiter>
-            <convertLineBreaks>true</convertLineBreaks>
-          </serializationProperties>
-          <deserializationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2DeserializationProperties" version="26.9.0">
-            <useStrictParser>false</useStrictParser>
-            <useStrictValidation>false</useStrictValidation>
-            <segmentDelimiter>\r</segmentDelimiter>
-          </deserializationProperties>
-          <batchProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2BatchProperties" version="26.9.0">
-            <splitType>MSH_Segment</splitType>
-            <batchScript></batchScript>
+        <outboundProperties class="com.mirth.connect.plugins.datatypes.raw.RawDataTypeProperties" version="26.9.0">
+          <batchProperties class="com.mirth.connect.plugins.datatypes.raw.RawBatchProperties" version="26.9.0">
+            <splitType>JavaScript</splitType>
+            <batchScript />
           </batchProperties>
-          <responseGenerationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2ResponseGenerationProperties" version="26.9.0">
-            <segmentDelimiter>\r</segmentDelimiter>
-            <successfulACKCode>AA</successfulACKCode>
-            <successfulACKMessage></successfulACKMessage>
-            <errorACKCode>AE</errorACKCode>
-            <errorACKMessage>An Error Occurred Processing Message.</errorACKMessage>
-            <rejectedACKCode>AR</rejectedACKCode>
-            <rejectedACKMessage>Message Rejected.</rejectedACKMessage>
-            <msh15ACKAccept>false</msh15ACKAccept>
-            <dateFormat>yyyyMMddHHmmss.SSS</dateFormat>
-          </responseGenerationProperties>
-          <responseValidationProperties class="com.mirth.connect.plugins.datatypes.hl7v2.HL7v2ResponseValidationProperties" version="26.9.0">
-            <successfulACKCode>AA,CA</successfulACKCode>
-            <errorACKCode>AE,CE</errorACKCode>
-            <rejectedACKCode>AR,CR</rejectedACKCode>
-            <validateMessageControlId>true</validateMessageControlId>
-            <originalMessageControlId>Destination_Encoded</originalMessageControlId>
-            <originalIdMapVariable></originalIdMapVariable>
-          </responseValidationProperties>
         </outboundProperties>
       </responseTransformer>
       <filter version="26.9.0">
-        <elements/>
+        <elements />
       </filter>
-      <transportName>Database Writer</transportName>
+      <transportName>JavaScript Writer</transportName>
       <mode>DESTINATION</mode>
       <enabled>true</enabled>
       <waitForPrevious>true</waitForPrevious>
@@ -382,7 +363,44 @@ try {
   </destinationConnectors>
   <preprocessingScript>return message;</preprocessingScript>
   <postprocessingScript>return;</postprocessingScript>
-  <deployScript>return;</deployScript>
+  <deployScript>// Runs once, each time the channel is deployed: read the physiologic limits and keep
+// them in memory for every message that follows.
+//
+// The limits are a file in the repo (interfaces/bridgelink/physiologic_limits.csv),
+// mounted read-only into the container by docker-compose.yml, so the engine and the
+// Python code read the same numbers. Change the file, redeploy, and the engine uses the
+// new limits. A missing or malformed file stops the deploy, so the channel never runs
+// without its limits.
+var path = '/opt/labpipe/bridgelink/physiologic_limits.csv';
+var lines = String(FileUtil.read(path)).split(/\r?\n/);
+if (lines[0] != 'loinc,analyte,unit,low,high') {
+    throw path + ': expected the header loinc,analyte,unit,low,high, found ' + lines[0];
+}
+
+var limits = {};
+var count = 0;
+for (var i = 1; i &lt; lines.length; i++) {
+    if (!lines[i]) {
+        continue;
+    }
+    var f = lines[i].split(',');
+    var low = parseFloat(f[3]);
+    var high = parseFloat(f[4]);
+    if (f.length != 5 || isNaN(low) || isNaN(high) || low &gt; high) {
+        throw path + ' line ' + (i + 1) + ' is not loinc,analyte,unit,low,high: ' + lines[i];
+    }
+    limits[f[0]] = {analyte: f[1], unit: f[2], low: low, high: high};
+    count++;
+}
+if (count == 0) {
+    throw path + ' has no limits';
+}
+
+// Stored as JSON text: a plain string is safe to share between the scripts' contexts.
+globalChannelMap.put('physiologicLimits', JSON.stringify(limits));
+logger.info('lab-results-in: loaded ' + count + ' physiologic limits from ' + path);
+return;
+</deployScript>
   <undeployScript>return;</undeployScript>
   <properties version="26.9.0">
     <clearGlobalChannelMap>true</clearGlobalChannelMap>
@@ -395,10 +413,10 @@ try {
     <removeAttachmentsOnCompletion>false</removeAttachmentsOnCompletion>
     <initialState>STARTED</initialState>
     <storeAttachments>true</storeAttachments>
-    <metaDataColumns/>
+    <metaDataColumns />
     <attachmentProperties version="26.9.0">
       <type>None</type>
-      <properties/>
+      <properties />
     </attachmentProperties>
     <resourceIds class="linked-hash-map">
       <entry>

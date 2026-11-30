@@ -1,0 +1,9 @@
+loinc,analyte,unit,low,high
+2951-2,Sodium,mmol/L,110,165
+2823-3,Potassium,mmol/L,0,10
+2075-0,Chloride,mmol/L,80,130
+2028-9,Carbon dioxide total,mmol/L,5,60
+3094-0,Urea nitrogen,mg/dL,0,200
+2160-0,Creatinine,mg/dL,0,15
+2345-7,Glucose,mg/dL,0,1000
+17861-6,Calcium,mg/dL,4,20

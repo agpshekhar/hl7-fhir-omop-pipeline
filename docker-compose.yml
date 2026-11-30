@@ -2,8 +2,9 @@
 # Each job waits for the one before it to finish successfully (or, for the long-running
 # services, to report healthy). No sleep loops.
 #
-# The pipeline's mock LIS sends every result to BridgeLink over MLLP. The engine ACKs it
-# and writes it to staging.raw_message, where Hop 1 picks it up.
+# The pipeline's mock LIS sends every result to BridgeLink over MLLP. The engine validates
+# it, writes it to staging.raw_message (where Hop 1 picks it up) and answers AA, or writes
+# it to staging.error_queue and answers with a NAK that gives the reason.
 
 x-app: &app
   build:
@@ -21,8 +22,9 @@ services:
   db:
     image: postgres:16
     env_file: .env
+    # Published on 127.0.0.1 only: reachable from this machine, not from the network.
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -47,17 +49,21 @@ services:
   # The interface engine. Pinned to an exact version: a channel export records the version
   # it came from, so the engine and interfaces/bridgelink/ change together, on purpose.
   # Its own settings and message history live in a derby database in the appdata volume;
-  # the channel writes accepted messages to our Postgres (credentials from .env).
+  # the channel writes accepted messages to our Postgres (credentials from .env), and
+  # reads its physiologic limits from interfaces/bridgelink/, mounted read-only.
+  # Both ports are published on 127.0.0.1 only, because the admin login is the image's
+  # default (admin / admin).
   bridgelink:
     image: innovarhealthcare/bridgelink:26.9.0
     env_file: .env
     environment:
       POSTGRES_HOST: db
     ports:
-      - "${BRIDGELINK_ADMIN_PORT:-8443}:8443"
-      - "${BRIDGELINK_MLLP_PORT:-6661}:6661"
+      - "127.0.0.1:${BRIDGELINK_ADMIN_PORT:-8443}:8443"
+      - "127.0.0.1:${BRIDGELINK_MLLP_PORT:-6661}:6661"
     volumes:
       - bridgelink-appdata:/opt/bridgelink/appdata
+      - ./interfaces/bridgelink:/opt/labpipe/bridgelink:ro
     depends_on:
       migrate:
         condition: service_completed_successfully

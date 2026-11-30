@@ -11,6 +11,7 @@ accepted, AE error, AR rejected) and MSA-2 echoes the MSH-10 of the message it
 answers, which is how a sender matches an ACK to what it sent.
 """
 
+import re
 import socket
 from dataclasses import dataclass
 
@@ -19,6 +20,8 @@ END_BLOCK = b"\x1c\x0d"
 ENCODING = "utf-8"
 
 ACK_CODES = {"AA", "AE", "AR", "CA", "CE", "CR"}
+
+_UNESCAPES = {"F": "|", "S": "^", "T": "&", "R": "~", "E": "\\"}
 
 
 class MLLPError(Exception):
@@ -68,7 +71,11 @@ class Ack:
 
 
 def parse_ack(message: str) -> Ack:
-    """Read MSA-1, MSA-2 and MSA-3 from an ACK message. Anything else is refused."""
+    """Read MSA-1, MSA-2 and MSA-3 from an ACK message. Anything else is refused.
+
+    A NAK from the engine also carries one ERR segment per problem; MSA-3 holds the
+    first problem's text, which is enough for the sender to report.
+    """
     segments = [s for s in message.replace("\n", "\r").split("\r") if s]
     if not segments or not segments[0].startswith("MSH"):
         raise MLLPError("ACK does not start with an MSH segment")
@@ -80,5 +87,8 @@ def parse_ack(message: str) -> Ack:
             code, control_id, text = fields[1], fields[2], fields[3]
             if code not in ACK_CODES:
                 raise MLLPError(f"unknown acknowledgment code {code!r}")
+            # The engine escapes delimiters inside the reason (ORU^R01 arrives as
+            # ORU\S\R01), so undo that to show the text as written.
+            text = re.sub(r"\\([FSTRE])\\", lambda m: _UNESCAPES[m.group(1)], text)
             return Ack(code=code, control_id=control_id, text=text)
     raise MLLPError("ACK has no MSA segment")

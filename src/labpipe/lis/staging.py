@@ -2,7 +2,9 @@
 
 raw_message is unique on msh10, so inserting with ON CONFLICT DO NOTHING makes the
 job safe to rerun: a message that is already staged is skipped, never duplicated or
-overwritten. This is the same rule the interface engine will follow from Phase 7.
+overwritten. The interface engine follows the same rule when it stages a message it
+received over MLLP. Writing straight to staging skips the engine's validation, so it is
+meant for tests and for working without BridgeLink.
 """
 
 import psycopg

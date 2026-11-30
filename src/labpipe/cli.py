@@ -129,9 +129,11 @@ def build_parser() -> argparse.ArgumentParser:
     vocab_parser.set_defaults(func=_cmd_vocab_load)
 
     lis_parser = subparsers.add_parser(
-        "lis", help="Mock LIS: build one ORU^R01 per panel and write it to staging"
+        "lis",
+        help="Mock LIS: build one ORU^R01 per panel and write it to staging, "
+        "or send it to the interface engine over MLLP",
     )
-    lis_parser.add_argument("--dir", type=Path, help="Dictionary containing the sample files.")
+    lis_parser.add_argument("--dir", type=Path, help="Directory containing the sample files.")
     lis_parser.add_argument(
         "--mllp",
         metavar="HOST:PORT",

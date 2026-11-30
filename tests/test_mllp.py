@@ -89,6 +89,14 @@ def test_parse_ack_reads_the_error_text():
     assert not ack.accepted
 
 
+def test_parse_ack_unescapes_the_reason():
+    # A NAK names the message type it refused; ^ inside a field travels as \S\.
+    nak = ACK.replace(
+        "MSA|AA|BMP000001-1", "MSA|AR|BMP000001-1|MSH-9 is ADT\\S\\A01; takes ORU\\S\\R01 only"
+    )
+    assert parse_ack(nak).text == "MSH-9 is ADT^A01; takes ORU^R01 only"
+
+
 def test_parse_ack_refuses_a_message_without_msa():
     with pytest.raises(MLLPError, match="no MSA"):
         parse_ack(ACK.split("\r")[0])

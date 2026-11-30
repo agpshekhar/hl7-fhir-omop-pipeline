@@ -44,6 +44,17 @@ jobs:
         run: docker compose run --rm pipeline
       - name: Second run
         run: docker compose run --rm pipeline
+      # Proof the results came in through the engine, not straight into staging: BridgeLink
+      # counted 1,331 messages per run and failed none.
+      - name: Every message went through BridgeLink
+        env:
+          BRIDGELINK_AUTH: admin:admin
+        run: |
+          stats=$(curl -sk -u "$BRIDGELINK_AUTH" -H "X-Requested-With: ci" \
+            https://localhost:8443/api/channels/5d0c3f8e-7a1b-4c2d-9e4f-0a1b2c3d4e5f/statistics)
+          echo "$stats"
+          grep -q "<received>2662</received>" <<< "$stats"
+          grep -q "<error>0</error>" <<< "$stats"
       - name: Show logs
         if: always()
         run: docker compose logs --no-color

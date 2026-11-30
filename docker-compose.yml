@@ -1,8 +1,9 @@
-# Default stack: db, then migrate, then vocab, then pipeline.
-# Each job waits for the one before it to finish successfully. No sleep loops.
+# Default stack: db, then migrate, then vocab and the BridgeLink interface engine, then pipeline.
+# Each job waits for the one before it to finish successfully (or, for the long-running
+# services, to report healthy). No sleep loops.
 #
-# After migrate, the BridgeLink interface engine starts too, and bridgelink-deploy loads
-# its channel once the engine reports healthy.
+# The pipeline's mock LIS sends every result to BridgeLink over MLLP. The engine ACKs it
+# and writes it to staging.raw_message, where Hop 1 picks it up.
 
 x-app: &app
   build:
@@ -75,8 +76,13 @@ services:
   pipeline:
     <<: *app
     command: ["labpipe", "run", "--all"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      LABPIPE_MLLP: bridgelink:6661
     depends_on:
       vocab:
+        condition: service_completed_successfully
+      bridgelink-deploy:
         condition: service_completed_successfully
 
 volumes:

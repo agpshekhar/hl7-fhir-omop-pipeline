@@ -1,6 +1,7 @@
 """Command-line entry point for labpipe."""
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -11,7 +12,9 @@ from labpipe.common.migrate import apply_migrations, migrations_dir
 from labpipe.common.vocab import load_vocabulary, missing_files, vocab_dir
 from labpipe.hop1.store import run_hop1
 from labpipe.hop2.load import run_hop2
+from labpipe.lis.oru import build_oru, message_control_id
 from labpipe.lis.sample import load_panels, sample_dir
+from labpipe.lis.sender import MLLPSender, parse_address, send_messages
 from labpipe.lis.staging import stage_panels
 
 
@@ -48,11 +51,23 @@ def _cmd_vocab_load(args: argparse.Namespace) -> int:
 def _cmd_lis(args: argparse.Namespace) -> int:
     directory = args.dir or sample_dir()
     panels = load_panels(directory)
-    with connect() as conn:
-        added = stage_panels(conn, panels)
+    address = args.mllp or os.environ.get("LABPIPE_MLLP")
     print(f"built {len(panels)} ORU^R01 messages from {directory}")
-    print(f"  staged {added} new, skipped {len(panels) - added} already in staging")
-    return 0
+    if not address:
+        with connect() as conn:
+            added = stage_panels(conn, panels)
+        print(f"  staged {added} new, skipped {len(panels) - added} already in staging")
+        return 0
+
+    host, port = parse_address(address)
+    messages = ((message_control_id(p), build_oru(p)) for p in panels)
+    with MLLPSender(host, port) as sender:
+        counts = send_messages(sender, messages)
+    print(
+        f"  sent over MLLP to {address}: {counts.accepted} accepted (AA), "
+        f"{counts.rejected} rejected, {counts.resent} resent after a timeout"
+    )
+    return 1 if counts.rejected else 0
 
 
 def _cmd_bridgelink_deploy(args: argparse.Namespace) -> int:
@@ -85,7 +100,7 @@ def _cmd_hop2(args: argparse.Namespace) -> int:
 
 def _cmd_run(args: argparse.Namespace) -> int:
     for step in (_cmd_lis, _cmd_hop1, _cmd_hop2):
-        exit_code = step(argparse.Namespace(dir=None))
+        exit_code = step(argparse.Namespace(dir=None, mllp=None))
         if exit_code:
             return exit_code
     return 0
@@ -117,6 +132,12 @@ def build_parser() -> argparse.ArgumentParser:
         "lis", help="Mock LIS: build one ORU^R01 per panel and write it to staging"
     )
     lis_parser.add_argument("--dir", type=Path, help="Dictionary containing the sample files.")
+    lis_parser.add_argument(
+        "--mllp",
+        metavar="HOST:PORT",
+        help="Send to the interface engine over MLLP instead of writing to staging "
+        "(default: $LABPIPE_MLLP if set).",
+    )
     lis_parser.set_defaults(func=_cmd_lis)
 
     bridgelink_parser = subparsers.add_parser(

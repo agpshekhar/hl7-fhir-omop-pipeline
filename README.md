@@ -6,7 +6,7 @@ A lab result starts life as an HL7 v2 message, is shared through FHIR APIs, and 
 
 It also improves on how lab-to-research pipelines usually work: every OMOP value can be traced back to its original HL7 message in one command, bad data is caught at ingest and the checks are scored against a known answer key, unmapped codes go to a review queue instead of silently becoming concept 0, new results reach OMOP within seconds instead of the next nightly batch, and analysts get a query-ready table with one row per panel.
 
-> **Status:** Phase 8 of 16, in progress. See the [roadmap](#roadmap).
+> **Status:** v0.1, Phase 9 of 16 next. Milestone 1 and the interface engine are done: results arrive over MLLP, are validated and acknowledged by BridgeLink, and reach OMOP. See the [roadmap](#roadmap).
 >
 > **All data is synthetic,** generated with [Synthea](https://synthetichealth.github.io/synthea/). No real patient data is used anywhere in this project.
 
@@ -54,6 +54,14 @@ docker compose ps -a     # db and bridgelink are healthy; the other jobs exited 
 ```
 
 Compose starts Postgres, waits for it to be healthy, then runs each job in order: `migrate` (creates the staging and OMOP tables), `vocab` (loads vocabularies), `bridgelink` (the interface engine) with `bridgelink-deploy` (loads the channel from `interfaces/bridgelink/`), and `pipeline`. The pipeline job sends every result to BridgeLink over MLLP, waits for each ACK, then runs the hops. Every job is safe to rerun. On a fresh database the pipeline job loads 12 persons and 10,648 measurements into OMOP.
+
+BridgeLink checks every message before staging it. A message it refuses (missing fields, the wrong message type, or a value outside physiologic limits) gets a NAK with the reason and is kept in `staging.error_queue`:
+
+```bash
+docker compose exec db psql -U labpipe -c "SELECT msh10, ack_code, reason FROM staging.error_queue"
+```
+
+The contract between the lab and the engine (transport, required fields, validation rules, ACK codes and retries) is in [docs/interface-spec.md](docs/interface-spec.md).
 
 To work on the code outside Docker:
 
@@ -138,7 +146,7 @@ The local time `02:42:48-0600` becomes the UTC instant `08:42:48Z` in Hop 1, and
 Planned decision records:
 
 - Two independent hops, with Hop 2 reading only FHIR
-- BridgeLink channel in front of staging, with code mapping kept in Hop 2
+- BridgeLink channel in front of staging, with code mapping kept in Hop 2 ([ADR 0001](docs/adr/0001-code-mapping-stays-in-hop2.md))
 - Postgres staging as a durable queue instead of a message broker
 - A canonical `LabResult` model inside Hop 1
 - Deterministic UUIDv5 IDs from business keys, with upsert semantics
@@ -170,7 +178,7 @@ The work runs in 16 phases, each closed when its done-when check passes. Gate re
 **Milestone 2: interface engine and messy data (Phases 7–12)**
 
 - [x] Phase 7: BridgeLink in Compose, MLLP channel with ACK
-- [ ] Phase 8: validation, plausibility limits, NAK and error queue, interface spec, tag v0.1. **Gate: v0.1**
+- [x] Phase 8: validation, plausibility limits, NAK and error queue, interface spec, tag v0.1. **Gate: v0.1**
 - [ ] Phase 9: mess injection log, local codes and unit variants, unmapped-code review queue
 - [ ] Phase 10: missing units, censored values, hemolysis, corrections and ordering, quality flags at ingest
 - [ ] Phase 11: replay determinism test, incremental Hop 1 and Hop 2 proven equal to a full rebuild

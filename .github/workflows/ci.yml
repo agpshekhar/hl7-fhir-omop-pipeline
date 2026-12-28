@@ -55,6 +55,16 @@ jobs:
           echo "$stats"
           grep -q "<received>2662</received>" <<< "$stats"
           grep -q "<error>0</error>" <<< "$stats"
+            # The one test that runs through the engine: a valid message is ACKed and reaches
+      # OMOP; a bad or impossible one is NAKed with its reason and lands in the error queue.
+      # It runs after the statistics check, because it sends deliberately bad messages.
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --frozen
+      - name: End-to-end through the engine
+        env:
+          LABPIPE_ENGINE_TEST: "1"
+          DATABASE_URL: postgresql://labpipe:labpipe@localhost:5432/labpipe
+        run: uv run pytest -v tests/test_engine.py
       - name: Show logs
         if: always()
         run: docker compose logs --no-color
